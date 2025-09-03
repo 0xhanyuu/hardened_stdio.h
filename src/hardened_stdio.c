@@ -28,6 +28,19 @@ int hprintf(const char *format, ...)
 	va_list args;
 	va_start(args, format);
 
+        // Iterate over arguments and see if program arguments are being passed.
+        unsigned long tmpindex = 0;
+
+        char * strarg;
+        while ((strarg = va_arg(args, char *)) != NULL)
+        {
+                if (strstr(&format[tmpindex], "argv") != NULL) { progargerr(); }
+                tmpindex = tmpindex + 1;
+        }
+
+        // Re-initialize the arguments.
+        va_start(args, format);
+
 	for (int i = 0; format[i] != '\0'; i++ )
 	{
 		if (format[i] == '%')
@@ -85,13 +98,13 @@ int hprintf(const char *format, ...)
 
 				if ( str == NULL ) { nullptrerr(); }
 
+                                // Implementation:
 				while (*str != '\x0')
 				{
 					hputchar(*str);
 					cwrite = cwrite + 1;
 					str = str + 1;
 				}
-				zeromem(str, strlen(str)); 
 			break;
 
 			case '%':
